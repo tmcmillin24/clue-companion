@@ -1,4 +1,4 @@
-# Clue Companion 1.2.12
+# Clue Companion 1.2.13
 
 A companion to RuneLite's built-in Clue Scrolls plugin. The sidebar tracks Watson, clue capacity and STASH units. The plugin reads client data and adds local overlays and chat messages.
 

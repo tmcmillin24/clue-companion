@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,12 +14,11 @@ import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.runelite.api.coords.WorldPoint;
-import net.runelite.client.RuneLite;
+import net.runelite.client.util.Filepath;
 
 final class AccountData
 {
     private static final Logger LOG = Logger.getLogger(AccountData.class.getName());
-    private static final Path DIRECTORY = RuneLite.PLUGIN_DATA.resolve("clue-companion");
     final Map<Integer, Integer> bank = new HashMap<>();
     final Map<Integer, Integer> deposits = new HashMap<>();
     final Map<Integer, Integer> stash = new HashMap<>();
@@ -29,23 +26,27 @@ final class AccountData
     final ArrayList<Drop> drops = new ArrayList<>();
     long bankSeen, stashSeen, depositsSeen;
     int[] stashArguments;
-    private final Path path;
+    private final Filepath path;
 
-    private AccountData(Path path)
+    private AccountData(Filepath path)
     {
         this.path = path;
     }
 
-    static AccountData load(long account, String profile)
+    static AccountData load(Filepath directory, long account, String profile)
     {
-        Path path = DIRECTORY.resolve(Long.toUnsignedString(account) + "-" + profile + ".properties");
+        if (directory == null)
+        {
+            return new AccountData(null);
+        }
+        Filepath path = directory.joinSegment(Long.toUnsignedString(account) + "-" + profile + ".properties");
         AccountData data = new AccountData(path);
-        if (!Files.isRegularFile(path))
+        if (!path.isFile())
         {
             return data;
         }
         Properties properties = new Properties();
-        try (InputStream in = Files.newInputStream(path))
+        try (InputStream in = path.openInputStream())
         {
             properties.load(in);
             data.bankSeen = Long.parseLong(properties.getProperty("bankSeen", "0"));
@@ -99,6 +100,10 @@ final class AccountData
 
     void save()
     {
+        if (path == null)
+        {
+            return;
+        }
         Properties properties = new Properties();
         properties.setProperty("bankSeen", Long.toString(bankSeen));
         properties.setProperty("stashSeen", Long.toString(stashSeen));
@@ -116,22 +121,23 @@ final class AccountData
         {
             properties.setProperty("drop." + i, drops.get(i).encode());
         }
-        Path temporary = null;
+        Filepath directory = path.getParent();
+        Filepath temporary = null;
         try
         {
-            Files.createDirectories(DIRECTORY);
-            temporary = Files.createTempFile(DIRECTORY, "account-", ".tmp");
-            try (OutputStream out = Files.newOutputStream(temporary))
+            directory.createDirectories();
+            temporary = directory.createTempFile("account-", ".tmp");
+            try (OutputStream out = temporary.openOutputStream())
             {
                 properties.store(out, "Clue Companion");
             }
             try
             {
-                Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                temporary.moveTo(path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             }
             catch (AtomicMoveNotSupportedException ex)
             {
-                Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
+                temporary.moveTo(path, StandardCopyOption.REPLACE_EXISTING);
             }
         }
         catch (IOException ex)
@@ -144,7 +150,7 @@ final class AccountData
             {
                 try
                 {
-                    Files.deleteIfExists(temporary);
+                    temporary.deleteIfExists();
                 }
                 catch (IOException ex)
                 {

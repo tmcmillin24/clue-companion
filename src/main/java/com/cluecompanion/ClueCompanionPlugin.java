@@ -3,6 +3,7 @@ package com.cluecompanion;
 import static com.cluecompanion.CompanionView.*;
 import com.google.inject.Provides;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -11,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import net.runelite.api.ChatMessageType;
@@ -57,17 +60,20 @@ import net.runelite.client.ui.overlay.worldmap.WorldMapPoint;
 import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
 import net.runelite.client.util.AsyncBufferedImage;
 import net.runelite.client.util.ColorUtil;
+import net.runelite.client.util.Filepath;
 import net.runelite.client.util.Text;
 import net.runelite.client.plugins.cluescrolls.clues.item.ItemRequirement;
 import net.runelite.client.plugins.cluescrolls.clues.item.SlotLimitationRequirement;
 
 @PluginDescriptor(
     name = "Clue Companion",
+    internalName = "clue-companion",
     description = "A companion to Clue Scrolls for Watson, clue capacity and STASH management",
     tags = {"clue", "treasure trails", "watson", "stash", "scroll boxes"}
 )
 public class ClueCompanionPlugin extends Plugin
 {
+    private static final Logger LOG = Logger.getLogger(ClueCompanionPlugin.class.getName());
     private static final int STASH_CHART_INIT = 1475;
     private static final int INVENTORY_SLOTS = 28;
     private static final int[] WATSON_BITS = {VarbitID.TRAIL_WATSON_EASY, VarbitID.TRAIL_WATSON_MEDIUM,
@@ -387,6 +393,19 @@ public class ClueCompanionPlugin extends Plugin
         redraw = true;
     }
 
+    private Filepath accountDataDirectory()
+    {
+        try
+        {
+            return getPluginDirectory();
+        }
+        catch (IOException ex)
+        {
+            LOG.log(Level.WARNING, "Unable to access Clue Companion account data directory", ex);
+            return null;
+        }
+    }
+
     @Subscribe
     public void onGameTick(GameTick event)
     {
@@ -405,7 +424,7 @@ public class ClueCompanionPlugin extends Plugin
             resetSession();
             account = currentAccount;
             profile = currentProfile;
-            data = AccountData.load(account, profile.name());
+            data = AccountData.load(accountDataDirectory(), account, profile.name());
             for (Tier tier : Tier.ALL)
             {
                 scrolls[tier.ordinal()] = itemManager.getImage(tier.scroll);
