@@ -801,8 +801,8 @@ public class ClueCompanionPlugin extends Plugin
     {
         int maximum = maximum(tier);
         int held = onYou + banked;
-        boolean confirmed = data.bankSeen != 0 && sum(pending) == 0 && held <= maximum;
-        boolean full = confirmed && held == maximum;
+        boolean totalKnown = data.bankSeen != 0 && held <= maximum;
+        boolean full = totalKnown && sum(pending) == 0 && held == maximum;
         CompanionConfig.Mode mode = config.notificationMode();
         if (mode == CompanionConfig.Mode.OFF || !tierAlertsEnabled(tier)
             || (mode == CompanionConfig.Mode.CAPACITY && !full))
@@ -812,14 +812,14 @@ public class ClueCompanionPlugin extends Plugin
         String message = "[Clue Companion] " + tier.name
             + (gained == 1 ? " clue obtained" : " clues obtained ×" + gained)
             + (source == null || "the ground".equals(source) ? "" : " from " + source)
-            + " " + (confirmed ? Integer.toString(held) : "?") + "/" + maximum;
+            + " " + (totalKnown ? Integer.toString(held) : "?") + "/" + maximum;
         if (full)
         {
             message += " · Capacity reached!";
         }
-        else if (!confirmed)
+        else if (!totalKnown)
         {
-            message += data.bankSeen == 0 || sum(pending) != 0
+            message += data.bankSeen == 0
                 ? " · Open your bank for held total."
                 : " · Check Watson's statistics board.";
         }
