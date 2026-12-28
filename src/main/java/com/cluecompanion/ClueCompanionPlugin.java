@@ -1150,6 +1150,17 @@ public class ClueCompanionPlugin extends Plugin
 
     Tier tierOf(int item) { return catalog == null ? null : catalog.clueItems.get(item); }
 
+    int bankedClues(Tier tier)
+    {
+        CompanionView view = lastView;
+        if (view == null || !view.bankKnown)
+        {
+            return UNKNOWN;
+        }
+        ClueRow row = view.clues.get(tier.ordinal());
+        return row.bankScrolls + row.bankBoxes;
+    }
+
     int watsonMask() { return watson; }
 
     private enum RaidReward
