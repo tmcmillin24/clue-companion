@@ -56,6 +56,11 @@ public interface CompanionConfig extends Config
     @ConfigItem(keyName = "collapseEmpty", name = "Collapse empty tiers", description = "Collapse empty tiers", section = CLUES, position = 4)
     default boolean collapseEmpty() { return false; }
 
+    @ConfigItem(keyName = "bankedHover", name = "Show banked count on clue hover",
+        description = "Show the banked total for the clue tier when hovering over a clue or scroll box in your inventory",
+        section = CLUES, position = 5)
+    default boolean bankedHover() { return true; }
+
     @ConfigSection(name = "Watson", description = "Watson settings", position = 2, closedByDefault = true)
     String WATSONOPTIONS = "watsonOptions";
 
