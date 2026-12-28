@@ -42,7 +42,7 @@ final class WatsonHoverOverlay extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        if (!config.hover() || client.isMenuOpen() || client.isWidgetSelected())
+        if (client.isMenuOpen() || client.isWidgetSelected())
         {
             return null;
         }
@@ -64,11 +64,11 @@ final class WatsonHoverOverlay extends Overlay
         }
         int item = widget.getItemId();
         Tier tier = plugin.tierOf(item);
-        if (tier == null || (item == tier.box && !config.hoverBoxes()))
+        if (tier == null)
         {
             return null;
         }
-        if (group != InterfaceID.BANKMAIN)
+        if (config.bankedHover() && group != InterfaceID.BANKMAIN)
         {
             int banked = plugin.bankedClues(tier);
             tooltips.add(new Tooltip(banked == CompanionView.UNKNOWN
@@ -76,6 +76,10 @@ final class WatsonHoverOverlay extends Overlay
                 : "Banked: " + banked));
         }
 
+        if (!config.hover() || (item == tier.box && !config.hoverBoxes()))
+        {
+            return null;
+        }
         int mask = plugin.watsonMask();
         if (mask == CompanionView.UNKNOWN)
         {
