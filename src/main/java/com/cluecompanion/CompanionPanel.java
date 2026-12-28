@@ -416,7 +416,8 @@ final class CompanionPanel extends PluginPanel
             if (row.state == FILLED) filled++;
             if (row.state == UNKNOWN) unknown++;
         }
-        String summary = !view.buildList.isEmpty() ? view.buildList.size() + " to build"
+        boolean showBuildList = config.buildList();
+        String summary = showBuildList && !view.buildList.isEmpty() ? view.buildList.size() + " to build"
             : unknown > 0 ? "Chart unread" : filled + "/" + view.stash.size() + " filled";
         JPanel body = section(Section.STASH, "STASH units", summary);
         if (body == null) return;
@@ -434,8 +435,11 @@ final class CompanionPanel extends PluginPanel
             clear.addActionListener(event -> select.accept(view.destination));
             body.add(clear);
         }
-        buildPlans(body);
-        gap(body, 4);
+        if (showBuildList)
+        {
+            buildPlans(body);
+            gap(body, 4);
+        }
         for (Tier tier : Tier.ALL)
         {
             buildStashTier(body, tier);
@@ -571,7 +575,7 @@ final class CompanionPanel extends PluginPanel
             {
                 for (RequirementRow req : row.materials) details.add(requirement(req));
             }
-            if (row.state == UNBUILT)
+            if (row.state == UNBUILT && config.buildList())
             {
                 JCheckBox plan = new JCheckBox("Add to build list", view.buildList.contains(id));
                 plan.setOpaque(false);

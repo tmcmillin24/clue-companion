@@ -1093,7 +1093,7 @@ public class ClueCompanionPlugin extends Plugin
 
     private void setBuildPlan(int id, boolean planned)
     {
-        if (data == null) return;
+        if (data == null || !config.buildList()) return;
         boolean changed = planned
             ? data.stash.getOrDefault(id, UNKNOWN) == UNBUILT && data.buildList.add(id)
             : data.buildList.remove(id);

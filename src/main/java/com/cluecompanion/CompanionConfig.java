@@ -125,6 +125,9 @@ public interface CompanionConfig extends Config
     @ConfigItem(keyName = "ownership", name = "Show item ownership indicators", description = "Show item ownership indicators", section = STASHOPTIONS, position = 6)
     default boolean ownership() { return true; }
 
+    @ConfigItem(keyName = "buildList", name = "Show STASH build list",
+        description = "Show the build list and the option to add unbuilt units", section = STASHOPTIONS, position = 7)
+    default boolean buildList() { return true; }
 
     @ConfigSection(name = "STASH navigation", description = "STASH navigation settings", position = 5, closedByDefault = true)
     String NAVIGATION = "navigation";
