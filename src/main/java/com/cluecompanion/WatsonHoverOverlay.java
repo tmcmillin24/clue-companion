@@ -68,6 +68,14 @@ final class WatsonHoverOverlay extends Overlay
         {
             return null;
         }
+        if (group != InterfaceID.BANKMAIN)
+        {
+            int banked = plugin.bankedClues(tier);
+            tooltips.add(new Tooltip(banked == CompanionView.UNKNOWN
+                ? "Banked: ? — Open your bank"
+                : "Banked: " + banked));
+        }
+
         int mask = plugin.watsonMask();
         if (mask == CompanionView.UNKNOWN)
         {
